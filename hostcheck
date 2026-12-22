@@ -12,12 +12,15 @@ if [[ ${1-} == --help || ${1-} == -h ]]; then
     exit 0
 fi
 
-for limit in "$disk_limit" "$mem_limit"; do
-    if [[ ! $limit =~ ^([1-9][0-9]?|100)$ ]]; then
-        echo 'hostcheck: limits must be whole percentages from 1 to 100' >&2
+validate_limit() {
+    if [[ ! $2 =~ ^([1-9][0-9]?|100)$ ]]; then
+        printf 'hostcheck: %s must be a whole percentage from 1 to 100\n' "$1" >&2
         exit 2
     fi
-done
+}
+
+validate_limit DISK_LIMIT "$disk_limit"
+validate_limit MEM_LIMIT "$mem_limit"
 
 status=0
 report() {
